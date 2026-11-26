@@ -16,6 +16,18 @@ No forms and no extra app: people keep working in Slack.
 
 Every night the workflow also reads the List and posts a daily report: what was **done today**, **not done yet**, **overdue**, and **waiting for review**, grouped by person.
 
+## What the bot posts
+
+When someone reacts with 🎯, the bot posts a **New dev request** in the tracking channel:
+
+![Sample new dev request](docs/sample-new-request.png)
+
+Every day at 20:00 it posts the **daily report** (each person also gets a DM with their tasks due today):
+
+![Sample daily report](docs/sample-daily-report.png)
+
+*Both samples use made-up names and tasks.*
+
 ## Map of the workflow
 
 ![Workflow map](docs/workflow-map.png)
