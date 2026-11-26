@@ -65,6 +65,7 @@ flowchart LR
 | File | Role |
 | --- | --- |
 | `workflows/Slack Dev Request Tracker.json` | The whole workflow: reaction handling and the daily report. |
+| `workflows/Get Slack List Column IDs.json` | Small helper you run by hand once. It reads a few rows of your Slack List so you can copy the column and option IDs for the Config nodes. |
 
 Credentials, IDs, names and stored run data were removed from this export. What you will see instead:
 
@@ -123,7 +124,7 @@ Edit **Config** and **Config (Daily)** (keep the values the same in both):
 | `onlyAssigneeCanComplete` | `true` to let only the assignee complete a task. |
 | `reportChannelId` | The channel for the shared daily report (Config (Daily) only). |
 
-If you do not know the column or option IDs, call the Slack Lists API `slackLists.items.list` once and read the field IDs from the response.
+**Do not know the column or option IDs?** Import `Get Slack List Column IDs.json`, put your List ID in its **List Items** node, select your Slack bot credential and click **Execute workflow**. The response lists the first rows of your List. Read the `column_id` of each field, and the option ID of the Status value, from there. You only need this helper once.
 
 ### 5. Test
 

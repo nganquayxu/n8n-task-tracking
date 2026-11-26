@@ -1,0 +1,62 @@
+{
+  "name": "Get Slack List Column IDs",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0bb91636-3d1a-48f3-b2be-35b10570d294"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/slackLists.items.list",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ list_id: 'YOUR_SLACK_LIST_ID', limit: 10 }) }}",
+        "options": {}
+      },
+      "name": "List Items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "54d9ef28-6f1a-40a2-8d6f-63f832921e98",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "List Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "pinData": {},
+  "meta": {}
+}
