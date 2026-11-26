@@ -18,15 +18,25 @@ Every night the workflow also reads the List and posts a daily report: what was 
 
 ## What the bot posts
 
-When someone reacts with 🎯, the bot posts a **New dev request** in the tracking channel:
+**1. New dev request.** When someone reacts with 🎯, the bot posts in the tracking channel:
 
 ![Sample new dev request](docs/sample-new-request.png)
 
-Every day at 20:00 it posts the **daily report** (each person also gets a DM with their tasks due today):
+**2. Reply in the thread.** It also tells the assignee and the requester in the thread of the original message:
+
+![Sample thread reply when a task starts](docs/sample-task-started.png)
+
+**3. Task completed.** When the task is ticked ✅, the requester is notified in the thread:
+
+![Sample message when a task is completed](docs/sample-task-completed.png)
+
+Reopening a task (removing ✅) and the 📌 review status post a similar one-line message.
+
+**4. Daily report.** Every day at 20:00 it posts a report, and each person also gets a DM with their tasks due today:
 
 ![Sample daily report](docs/sample-daily-report.png)
 
-*Both samples use made-up names and tasks.*
+*All samples use made-up names and tasks.*
 
 ## Map of the workflow
 
