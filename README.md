@@ -40,7 +40,7 @@ Reopening a task (removing ✅) and the 📌 review status post a similar one-li
 
 ## Map of the workflow
 
-![Workflow map](docs/workflow-map.png)
+![Workflow map](docs/workflow-map-cards.png)
 
 ## How it works
 
