@@ -1,0 +1,1120 @@
+{
+  "name": "Slack Dev Request Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "any_event"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "name": "Slack Trigger",
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        11056,
+        8656
+      ],
+      "id": "7fd15d9e-91c2-4e7f-8e35-25de8518bd81",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-listId",
+              "name": "listId",
+              "value": "YOUR_SLACK_LIST_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-teamId",
+              "name": "teamId",
+              "value": "YOUR_SLACK_TEAM_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-channelId",
+              "name": "channelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colTitle",
+              "name": "colTitle",
+              "value": "YOUR_TITLE_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colDesc",
+              "name": "colDesc",
+              "value": "YOUR_DESCRIPTION_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colAssignee",
+              "name": "colAssignee",
+              "value": "Col01",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colCompleted",
+              "name": "colCompleted",
+              "value": "Col00",
+              "type": "string"
+            },
+            {
+              "id": "cfg-onlyAssigneeCanComplete",
+              "name": "onlyAssigneeCanComplete",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-colStatus",
+              "name": "colStatus",
+              "value": "YOUR_STATUS_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-waitingOptionId",
+              "name": "waitingOptionId",
+              "value": "YOUR_WAITING_OPTION_ID",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        11280,
+        8656
+      ],
+      "id": "9f0767c2-e309-4621-919c-a55bb55ba47c"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "eyes-r",
+                    "leftValue": "={{ $json.reaction }}",
+                    "rightValue": "dart",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "eyes-t",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "reaction_added",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "start"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "done-r",
+                    "leftValue": "={{ $json.reaction }}",
+                    "rightValue": "white_check_mark",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "done-t",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "reaction_added",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "done"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "undone-r",
+                    "leftValue": "={{ $json.reaction }}",
+                    "rightValue": "white_check_mark",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "undone-t",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "reaction_removed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "undone"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "pin-r",
+                    "leftValue": "={{ $json.reaction }}",
+                    "rightValue": "pushpin",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "pin-t",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "reaction_added",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "pin"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 1
+                },
+                "conditions": [
+                  {
+                    "id": "unpin-r",
+                    "leftValue": "={{ $json.reaction }}",
+                    "rightValue": "pushpin",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "id": "unpin-t",
+                    "leftValue": "={{ $json.type }}",
+                    "rightValue": "reaction_removed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "unpin"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Route by Emoji",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        11488,
+        8656
+      ],
+      "id": "647c8318-e2cb-4176-9d6e-3cdb253aa310"
+    },
+    {
+      "parameters": {
+        "url": "https://slack.com/api/conversations.history",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "={{ $('Config').first().json.item.channel }}"
+            },
+            {
+              "name": "latest",
+              "value": "={{ $('Config').first().json.item.ts }}"
+            },
+            {
+              "name": "inclusive",
+              "value": "true"
+            },
+            {
+              "name": "limit",
+              "value": "1"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Get Message",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11728,
+        8432
+      ],
+      "id": "950107a2-a3fe-458d-8313-a1d5919b9581",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "operation": "getPermalink",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.item.channel }}",
+          "mode": "id"
+        },
+        "timestamp": "={{ $('Config').first().json.item.ts }}"
+      },
+      "name": "Get Permalink",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        11952,
+        8432
+      ],
+      "id": "b8f3bb87-d7ae-4447-bd1a-e4260d636318",
+      "credentials": {
+        "slackOAuth2Api": {
+          "id": "",
+          "name": "Slack OAuth2 account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Config').first().json;\nconst msgRes = $('Get Message').first().json;\nif (!msgRes.ok) throw new Error('conversations.history: ' + msgRes.error);\nconst msg = (msgRes.messages || [])[0] || {};\nconst permalink = $('Get Permalink').first().json.permalink || '';\nconst text = (msg.text || '').trim();\nconst clean = (s) => s.replace(/<@[A-Z0-9]+(\\|[^>]*)?>/g, '').replace(/<#[A-Z0-9]+\\|([^>]+)>/g, '#$1').replace(/<!(here|channel|everyone)>/g, '@$1').replace(/<(https?:[^|>]+)(\\|[^>]*)?>/g, '$1').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[ \\t]+/g, ' ').replace(/\\n{3,}/g, '\\n\\n').trim();\nconst title = (clean(text).split('\\n')[0] || 'Dev request').slice(0, 150);\nconst requester = cfg.item_user || msg.user;\nconst assignee = cfg.user;\nconst desc = clean(text) + (permalink ? '\\n\\nOriginal message: ' + permalink : '');\n// description as rich text with a real, clickable link (link text = the URL so Match Task can still find it)\nconst descEls = [{ type: 'text', text: clean(text) + (permalink ? '\\n\\nOriginal message: ' : '') }];\nif (permalink) descEls.push({ type: 'link', url: permalink, text: permalink });\nconst rtDesc = [{ type: 'rich_text', elements: [{ type: 'rich_text_section', elements: descEls }] }];\nconst rt = (t) => [{ type: 'rich_text', elements: [{ type: 'rich_text_section', elements: [{ type: 'text', text: t }] }] }];\nconst payload = {\n  list_id: cfg.listId,\n  initial_fields: [\n    { column_id: cfg.colTitle, rich_text: rt(title) },\n    { column_id: cfg.colDesc, rich_text: rtDesc },\n    { column_id: cfg.colAssignee, user: [assignee] },\n  ],\n};\nreturn [{ json: { title, text, permalink, requester, assignee, channel: cfg.item.channel, ts: cfg.item.ts, payload } }];\n"
+      },
+      "name": "Build Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12176,
+        8432
+      ],
+      "id": "52ca6246-3134-4303-a443-21fbbc36db39"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/slackLists.items.create",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.payload) }}",
+        "options": {}
+      },
+      "name": "Create List Item",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        12400,
+        8432
+      ],
+      "id": "4b84b89c-50e9-4550-8a50-bf34d541b5d5",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Config').first().json;\nconst task = $('Build Task').first().json;\nconst res = $json;\nif (!res.ok) throw new Error('slackLists.items.create: ' + res.error + ' ' + JSON.stringify(res.response_metadata || {}));\nconst itemId = res.item && res.item.id;\nconst url = `https://app.slack.com/lists/${cfg.teamId}/${cfg.listId}?record_id=${itemId}`;\nreturn [{ json: { ...task, itemId, url } }];\n"
+      },
+      "name": "Build Links",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12608,
+        8432
+      ],
+      "id": "6a3a0378-b2eb-46e6-8762-15e8363e0a06"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.channel }}",
+          "mode": "id"
+        },
+        "text": "=🎯 <@{{ $json.assignee }}> started working on this task (requested by <@{{ $json.requester }}>).\n<{{ $json.url }}|Open task>\nReact with ✅ on this message when it's done.",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $json.ts }}"
+            }
+          }
+        }
+      },
+      "name": "Reply In Thread",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        12832,
+        8432
+      ],
+      "id": "59c537a1-80a1-4f2d-bc6e-9f5077e8d3fb",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.channelId }}",
+          "mode": "id"
+        },
+        "text": "=🆕 *New dev request*\n*Task:* {{ $('Build Links').first().json.title }}\n*Assignee:* <@{{ $('Build Links').first().json.assignee }}>\n*Requester:* <@{{ $('Build Links').first().json.requester }}>\n*Task link:* <{{ $('Build Links').first().json.url }}|Open task>\n*Source:* <{{ $('Build Links').first().json.permalink }}|Original message>\n_React with ✅ on this message or the original message when done (remove the ✅ to reopen)._",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "name": "Post Dev Request",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        13056,
+        8432
+      ],
+      "id": "a7d1aec9-abf1-4b73-b156-dbdb2fa87e89",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "v1",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Valid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        12400,
+        8880
+      ],
+      "id": "0799b2b9-1334-43d6-a532-bab5deaf0f4e"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/slackLists.items.update",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ list_id: $('Config').first().json.listId, cells: [{ row_id: $json.itemId, column_id: $json.columnId, ...$json.cellValue }] }) }}",
+        "options": {}
+      },
+      "name": "Update List Item",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        12608,
+        8880
+      ],
+      "id": "f7aa80d0-202f-4df2-aaf3-86e376dc9876",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $('Config').first().json.item.channel }}",
+          "mode": "id"
+        },
+        "text": "={{ $('Match Task').first().json.message }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false,
+          "thread_ts": {
+            "replyValues": {
+              "thread_ts": "={{ $('Match Task').first().json.threadTs }}"
+            }
+          }
+        }
+      },
+      "name": "Notify Requester",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        13232,
+        8880
+      ],
+      "id": "ecb06046-6b83-4912-a057-e037257f6e63",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            }
+          ]
+        }
+      },
+      "name": "Daily 8PM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        11056,
+        9264
+      ],
+      "id": "733b5adb-cc92-4632-a8b8-83b57e0ab0b8"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cfg-listId",
+              "name": "listId",
+              "value": "YOUR_SLACK_LIST_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-teamId",
+              "name": "teamId",
+              "value": "YOUR_SLACK_TEAM_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-channelId",
+              "name": "channelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colTitle",
+              "name": "colTitle",
+              "value": "YOUR_TITLE_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colDesc",
+              "name": "colDesc",
+              "value": "YOUR_DESCRIPTION_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colAssignee",
+              "name": "colAssignee",
+              "value": "Col01",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colCompleted",
+              "name": "colCompleted",
+              "value": "Col00",
+              "type": "string"
+            },
+            {
+              "id": "cfg-onlyAssigneeCanComplete",
+              "name": "onlyAssigneeCanComplete",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "cfg-colStatus",
+              "name": "colStatus",
+              "value": "YOUR_STATUS_COLUMN_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-waitingOptionId",
+              "name": "waitingOptionId",
+              "value": "YOUR_WAITING_OPTION_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-reportChannelId",
+              "name": "reportChannelId",
+              "value": "YOUR_SLACK_CHANNEL_ID",
+              "type": "string"
+            },
+            {
+              "id": "cfg-colDue",
+              "name": "colDue",
+              "value": "Col02",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "name": "Config (Daily)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        11280,
+        9264
+      ],
+      "id": "580c9aef-4a27-43e5-b880-8d23ae659832"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/slackLists.items.list",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ list_id: $('Config (Daily)').first().json.listId, limit: 200 }) }}",
+        "options": {}
+      },
+      "name": "List Items",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11488,
+        9264
+      ],
+      "id": "c789fb97-2c30-4d17-b06a-ff60a91135e3",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Config (Daily)').first().json;\nconst res = $json;\nif (!res.ok) throw new Error('slackLists.items.list: ' + res.error);\n\nconst TZ = 'Asia/Singapore';\nconst ymd = (dt) => dt.toLocaleDateString('en-CA', { timeZone: TZ });\nconst today = ymd(new Date());\n\nconst plain = (f) => {\n  if (!f) return '';\n  if (typeof f.text === 'string' && f.text) return f.text;\n  const out = [];\n  const walk = (n) => { if (Array.isArray(n)) n.forEach(walk); else if (n && typeof n === 'object') { if (typeof n.text === 'string') out.push(n.text); Object.values(n).forEach(walk); } };\n  walk(f.rich_text || f.value);\n  return out.join('').trim();\n};\nconst col = (item, id) => (item.fields || []).find((x) => (x.column_id || x.key) === id);\nconst first = (f) => (f && ((f.user && f.user[0]) || (Array.isArray(f.value) && f.value[0]))) || null;\nconst done = (f) => !!(f && (f.checkbox === true || f.value === true));\nconst MARK = /📌|\\[(waiting|review)\\]/i;   // typing 📌 or [waiting] in a title also marks it as waiting for review (subtasks have no Status column)\nconst waiting = (item) => {\n  if (MARK.test(plain(col(item, cfg.colTitle)))) return true;\n  const f = col(item, cfg.colStatus);\n  if (!f) return false;\n  const ids = f.select || (Array.isArray(f.value) ? f.value : []);\n  if (cfg.waitingOptionId && ids.includes(cfg.waitingOptionId)) return true;\n  return /waiting for review/i.test(JSON.stringify(f));\n};\n// due date -> 'YYYY-MM-DD' (handles date strings and unix timestamps)\nconst dueOf = (item) => {\n  const f = col(item, cfg.colDue);\n  if (!f) return null;\n  let v = (Array.isArray(f.date) ? f.date[0] : f.date) ?? (Array.isArray(f.value) ? f.value[0] : f.value) ?? f.text;\n  if (v == null || v === '') return null;\n  if (typeof v === 'number' || /^\\d+$/.test(String(v))) { const n = Number(v); return ymd(new Date(n < 1e12 ? n * 1000 : n)); }\n  if (/^\\d{4}-\\d{2}-\\d{2}/.test(String(v))) return String(v).slice(0, 10);\n  const t = Date.parse(v);\n  return isNaN(t) ? null : ymd(new Date(t));\n};\n\n// subtasks inherit Assignee / Due date / Waiting-for-review from their parent when they have none of their own\nconst raw = res.items || [];\nconst byId = Object.fromEntries(raw.map((it) => [it.id, it]));\nconst own = (it) => ({ assignee: first(col(it, cfg.colAssignee)), due: dueOf(it), waiting: waiting(it) });\nconst eff = (it) => {\n  const r = own(it);\n  let cur = it, depth = 0;\n  while (cur.parent_record_id && byId[cur.parent_record_id] && depth++ < 5) {\n    cur = byId[cur.parent_record_id];\n    const o = own(cur);\n    if (r.assignee == null) r.assignee = o.assignee;\n    if (r.due == null) r.due = o.due;\n    if (!r.waiting) r.waiting = o.waiting;\n  }\n  return r;\n};\nconst isDone = (it) => done(col(it, cfg.colCompleted));\nconst children = {};\nraw.forEach((it) => { if (it.parent_record_id) (children[it.parent_record_id] = children[it.parent_record_id] || []).push(it); });\nconst leavesOf = (it) => (children[it.id] ? children[it.id].flatMap(leavesOf) : [it]);\nconst titleOf = (it) => {\n  const parent = it.parent_record_id && byId[it.parent_record_id];\n  const t = plain(col(it, cfg.colTitle)).replace(/📌|\\[(waiting|review)\\]/gi, '').trim() || '(untitled)';\n  const pt = parent ? plain(col(parent, cfg.colTitle)) : '';\n  return pt ? pt + ' › ' + t : t;\n};\nconst urlOf = (it) => `https://app.slack.com/lists/${cfg.teamId}/${cfg.listId}?record_id=${it.id}`;\nconst unit = (it, extra) => {\n  const e = eff(it);\n  return { id: it.id, title: titleOf(it), assignee: e.assignee, url: urlOf(it), completed: isDone(it), waiting: e.waiting, due: e.due, leafIds: [it.id], ...extra };\n};\n// A parent is reported as ONE task only when it and ALL its subtasks belong to the same person\n// and every subtask is completed. Otherwise only its subtasks are reported (each with its own/inherited assignee and due date).\nconst units = [];\nconst build = (it) => {\n  const kids = children[it.id];\n  if (!kids) { units.push(unit(it)); return; }\n  const leaves = leavesOf(it);\n  const people = new Set(leaves.map((l) => eff(l).assignee));\n  const pa = own(it).assignee;\n  const same = people.size === 1 && !people.has(null) && (pa == null || people.has(pa));\n  if (same && leaves.every(isDone)) {\n    const lastDue = leaves.map((l) => eff(l).due).filter(Boolean).sort().pop() || null;\n    units.push(unit(it, { assignee: [...people][0], completed: true, due: eff(it).due || lastDue, leafIds: leaves.map((l) => l.id) }));\n  } else {\n    kids.forEach(build);\n  }\n};\nraw.filter((it) => !it.parent_record_id || !byId[it.parent_record_id]).forEach(build);\nconst all = units;\n\nconst fmt = (ymdStr) => new Date(ymdStr + 'T00:00:00Z').toLocaleDateString('en-GB', { timeZone: 'UTC', day: 'numeric', month: 'short' });\nconst line = (t) => `• <${t.url}|${t.title}>${t.due && t.due < today && !t.completed ? ' – due ' + fmt(t.due) : ''}`;\nconst group = (list) => { const g = {}; list.forEach((t) => { (g[t.assignee || 'none'] = g[t.assignee || 'none'] || []).push(t); }); return g; };\n\n// ---- open tasks due today or earlier (overdue)\nconst dueToday = all.filter((t) => t.due && t.due <= today);\n// Done today = every task that became completed since the previous report,\n// whichever way it was ticked (checkmark reaction or by hand in the List).\n// The List does not expose a completion time, so we compare with the completed set saved at the last report.\nconst sd = $getWorkflowStaticData('global');\nconst prev = Array.isArray(sd.completedSnapshot) ? new Set(sd.completedSnapshot) : null;\nconst recorded = Object.keys(sd.doneToday || {});\nsd.doneToday = {};\nconst doneMap = {};\nunits.filter((u) => u.completed).forEach((u) => {\n  // newly completed since last report; first run (no snapshot yet): fall back to tasks due today\n  const isNew = prev ? u.leafIds.some((id) => !prev.has(id)) : u.due === today;\n  if (isNew) doneMap[u.id] = u;\n});\nrecorded.forEach((id) => { const u = units.find((x) => x.leafIds.includes(id)); if (u && u.completed) doneMap[u.id] = u; });\nsd.completedSnapshot = raw.filter((it) => !children[it.id] && isDone(it)).map((it) => it.id);\nconst doneBy = group(Object.values(doneMap));\nconst reviewBy = group(dueToday.filter((t) => !t.completed && t.waiting));\nconst notDoneBy = group(dueToday.filter((t) => !t.completed && !t.waiting && t.due === today));\nconst overdueBy = group(dueToday.filter((t) => !t.completed && !t.waiting && t.due < today));\nconst people = [...new Set([...Object.keys(doneBy), ...Object.keys(notDoneBy), ...Object.keys(overdueBy), ...Object.keys(reviewBy)])];\n\nconst section = (u) => {\n  const parts = [];\n  if ((doneBy[u] || []).length) parts.push(`✅ *Done today* (${doneBy[u].length})\\n` + doneBy[u].map(line).join('\\n'));\n  if ((notDoneBy[u] || []).length) parts.push(`⏳ *Not done yet* (${notDoneBy[u].length})\\n` + notDoneBy[u].map(line).join('\\n'));\n  if ((overdueBy[u] || []).length) parts.push(`🔴 *Overdue* (${overdueBy[u].length})\\n` + overdueBy[u].map(line).join('\\n'));\n  if ((reviewBy[u] || []).length) parts.push(`📌 *Waiting for review* (${reviewBy[u].length})\\n` + reviewBy[u].map(line).join('\\n'));\n  return parts.join('\\n');\n};\n\nconst out = [];\n// 1) personal DM (only tasks due today)\nfor (const u of people) {\n  if (u === 'none') continue;\n  const body = section(u);\n  if (body) out.push({ json: { channel: u, text: `📊 *Your report for today*\\n${body}` } });\n}\n\n\n// 2) one shared daily report (tasks due today or overdue)\nconst date = new Date().toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });\nconst blocks = people.map((u) => `*${u === 'none' ? 'Unassigned' : '<@' + u + '>'}*\\n${section(u)}`);\nconst report = `📊 *Daily report – ${date}*\\n\\n` + (blocks.length ? blocks.join('\\n\\n') : 'No tasks due today.');\nout.push({ json: { channel: cfg.reportChannelId, text: report } });\nreturn out;\n"
+      },
+      "name": "Build Reports",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        11712,
+        9264
+      ],
+      "id": "0e45d5dd-74db-496c-baf7-cdd0d92b7a87"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{ $json.channel }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {
+          "includeLinkToWorkflow": false
+        }
+      },
+      "name": "Send Report",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        11936,
+        9264
+      ],
+      "id": "b58fcb9a-ddf1-4185-81ef-764babe423a9",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://slack.com/api/slackLists.items.list",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ list_id: $('Config').first().json.listId, limit: 200 }) }}",
+        "options": {}
+      },
+      "name": "Find Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11952,
+        8880
+      ],
+      "id": "3d6d2350-7586-4bae-a972-221de3eb8cdc",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst cfg = $('Config').first().json;\nconst isPin = cfg.reaction === 'pushpin';\nconst undo = cfg.type === 'reaction_removed';\nconst res = $json;\nif (!res.ok) throw new Error('slackLists.items.list: ' + res.error);\n\nconst plain = (f) => {\n  if (!f) return '';\n  if (typeof f.text === 'string' && f.text) return f.text;\n  const out = [];\n  const walk = (n) => { if (Array.isArray(n)) n.forEach(walk); else if (n && typeof n === 'object') { if (typeof n.text === 'string') out.push(n.text); Object.values(n).forEach(walk); } };\n  walk(f.rich_text || f.value);\n  return out.join('').trim();\n};\nconst col = (item, id) => (item.fields || []).find((x) => (x.column_id || x.key) === id);\nconst first = (f) => (f && ((f.user && f.user[0]) || (Array.isArray(f.value) && f.value[0]))) || null;\nconst done = (f) => !!(f && (f.checkbox === true || f.value === true));\n\n// the reacted message: either the original message, or the bot's \"New dev request\" post\nconst hist = $('Get Reacted Msg').first().json;\nconst msg = hist.ok ? (hist.message || ((hist.messages || [])[0]) || {}) : {};\n// the bot's own posts (New dev request / thread reply) carry the List record id in their link\nconst botRec = /record_id=/.test(msg.text || '') ? ((msg.text.match(/record_id=([A-Za-z0-9]+)/) || [])[1] || null) : null;\n\nconst key = '/archives/' + cfg.item.channel + '/p' + String(cfg.item.ts).replace('.', '');\nconst matches = (res.items || []).filter((it) => botRec ? it.id === botRec : plain(col(it, cfg.colDesc)).includes(key));\n// check/uncheck: look for a task in the opposite state; pin: any open task\nconst item = (isPin\n  ? matches.find((it) => !done(col(it, cfg.colCompleted)))\n  : matches.find((it) => done(col(it, cfg.colCompleted)) === undo)) || null;\n\nif (!item) return [{ json: { valid: false, reason: matches.length ? 'nothing to change' : 'no task for this message' } }];\n\nconst assigneeField = col(item, cfg.colAssignee);\nconst assignees = (assigneeField && (assigneeField.user || assigneeField.value)) || [];\nconst assignee = assignees.includes(cfg.user) ? cfg.user : first(assigneeField);\nconst requester = botRec ? (((msg.text || '').match(/\\*Requester:\\* <@([A-Z0-9]+)>/) || (msg.text || '').match(/requested by <@([A-Z0-9]+)>/) || [])[1] || '') : (cfg.item_user || '');\nconst threadTs = msg.thread_ts || cfg.item.ts;\nconst title = plain(col(item, cfg.colTitle)) || '(untitled)';\nconst url = `https://app.slack.com/lists/${cfg.teamId}/${cfg.listId}?record_id=${item.id}`;\n\nlet valid = true;\nif (!isPin && cfg.onlyAssigneeCanComplete && assignees.length && !assignees.includes(cfg.user)) valid = false;\n\nconst who = requester ? '<@' + requester + '> ' : '';\nlet columnId, cellValue, message;\nif (isPin) {\n  if (!undo && (!cfg.colStatus || !cfg.waitingOptionId)) throw new Error('Set colStatus and waitingOptionId in the Config node');\n  columnId = cfg.colStatus;\n  cellValue = { select: undo ? [] : [cfg.waitingOptionId] };\n  message = undo\n    ? `▶️ ${who}task *${title}* is back in progress (📌 removed by <@${cfg.user}>).\\n<${url}|View task>`\n    : `📌 ${who}task *${title}* is now *Waiting for review* (set by <@${cfg.user}>).\\n<${url}|View task>`;\n} else {\n  columnId = cfg.colCompleted;\n  cellValue = { checkbox: !undo };\n  message = undo\n    ? `🔄 ${who}task *${title}* was reopened by <@${cfg.user}>.\\n<${url}|View task>`\n    : `✅ ${who}task *${title}* was completed by <@${assignee || cfg.user}>.\\n<${url}|View task>`;\n}\nif (valid && !isPin) {\n  const sd = $getWorkflowStaticData('global');\n  sd.doneToday = sd.doneToday || {};\n  if (undo) delete sd.doneToday[item.id];\n  else sd.doneToday[item.id] = { title, assignee: assignee || cfg.user, url, at: Date.now() };\n}\nreturn [{ json: { silent: isPin && undo, valid, itemId: item.id, threadTs, columnId, cellValue, assignee, requester, title, url, message } }];\n"
+      },
+      "name": "Match Task",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12176,
+        8880
+      ],
+      "id": "057280a8-ab0a-4f69-b70c-3d58219101ea"
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst r = $json;\nif (!r.ok) throw new Error('slackLists.items.update: ' + r.error + ' ' + JSON.stringify(r.response_metadata || {}));\nreturn [{ json: r }];\n"
+      },
+      "name": "Check Complete",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        12832,
+        8880
+      ],
+      "id": "faf725e1-3c44-4fe5-aaae-14e3c580a7bd"
+    },
+    {
+      "parameters": {
+        "url": "https://slack.com/api/reactions.get",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "slackApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "channel",
+              "value": "={{ $('Config').first().json.item.channel }}"
+            },
+            {
+              "name": "timestamp",
+              "value": "={{ $('Config').first().json.item.ts }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "name": "Get Reacted Msg",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        11728,
+        8880
+      ],
+      "id": "44f50d70-6793-4cd6-921d-4277dc2f9f9d",
+      "credentials": {
+        "slackApi": {
+          "id": "",
+          "name": "Slack bot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "n1",
+              "leftValue": "={{ !$('Match Task').first().json.silent }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Notify?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        13024,
+        8880
+      ],
+      "id": "9cd58f9d-402c-47da-8ec1-9c4b851ced85"
+    }
+  ],
+  "connections": {
+    "Slack Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Route by Emoji",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Emoji": {
+      "main": [
+        [
+          {
+            "node": "Get Message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Reacted Msg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Reacted Msg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Reacted Msg",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Reacted Msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Message": {
+      "main": [
+        [
+          {
+            "node": "Get Permalink",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Permalink": {
+      "main": [
+        [
+          {
+            "node": "Build Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Task": {
+      "main": [
+        [
+          {
+            "node": "Create List Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create List Item": {
+      "main": [
+        [
+          {
+            "node": "Build Links",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Links": {
+      "main": [
+        [
+          {
+            "node": "Reply In Thread",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply In Thread": {
+      "main": [
+        [
+          {
+            "node": "Post Dev Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid?": {
+      "main": [
+        [
+          {
+            "node": "Update List Item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config (Daily)": {
+      "main": [
+        [
+          {
+            "node": "List Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "List Items": {
+      "main": [
+        [
+          {
+            "node": "Build Reports",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Reports": {
+      "main": [
+        [
+          {
+            "node": "Send Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Task": {
+      "main": [
+        [
+          {
+            "node": "Match Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match Task": {
+      "main": [
+        [
+          {
+            "node": "Valid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Complete": {
+      "main": [
+        [
+          {
+            "node": "Notify?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Reacted Msg": {
+      "main": [
+        [
+          {
+            "node": "Find Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 8PM": {
+      "main": [
+        [
+          {
+            "node": "Config (Daily)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update List Item": {
+      "main": [
+        [
+          {
+            "node": "Check Complete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify?": {
+      "main": [
+        [
+          {
+            "node": "Notify Requester",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Singapore",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "pinData": {},
+  "meta": {}
+}
