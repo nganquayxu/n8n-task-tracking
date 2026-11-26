@@ -18,47 +18,15 @@ Every night the workflow also reads the List and posts a daily report: what was 
 
 ## Map of the workflow
 
-```mermaid
-flowchart TD
-    TR["Slack Trigger<br/>reaction_added / reaction_removed"] --> CF["Config<br/>list, channel and column IDs"]
-    CF --> RT{"Route by Emoji"}
-
-    RT -- "🎯 start" --> GM["Get Message"]
-    GM --> GP["Get Permalink"]
-    GP --> BT["Build Task"]
-    BT --> CL["Create List Item<br/>Slack Lists API"]
-    CL --> BL["Build Links"]
-    BL --> RP["Reply In Thread"]
-    RP --> PD["Post Dev Request<br/>in the tracking channel"]
-
-    RT -- "✅ done / ✅ removed<br/>📌 pin / 📌 removed" --> GR["Get Reacted Msg"]
-    GR --> FT["Find Task<br/>list items"]
-    FT --> MT["Match Task"]
-    MT --> VD{"Valid?"}
-    VD -- "yes" --> UL["Update List Item"]
-    UL --> CC["Check Complete"]
-    CC --> NF{"Notify?"}
-    NF -- "yes" --> NR["Notify Requester<br/>in the thread"]
-```
-
-```mermaid
-flowchart LR
-    D["Daily 8PM<br/>cron 0 20 * * *"] --> CD["Config (Daily)"]
-    CD --> LI["List Items<br/>read the whole List"]
-    LI --> BR["Build Reports<br/>done / not done / overdue / waiting"]
-    BR --> SR["Send Report"]
-    SR --> DM["DM to each assignee"]
-    SR --> CH["One shared post in the report channel"]
-```
+![Workflow map](docs/workflow-map.png)
 
 ## How it works
 
-1. **Slack Trigger** receives reaction events from your workspace.
-2. **Config** holds the IDs the rest of the flow needs (see the table below). The daily branch has its own **Config (Daily)** node.
-3. **Route by Emoji** sends 🎯 to the "create task" branch and ✅ / 📌 (added or removed) to the "update task" branch. Any other reaction is ignored.
-4. **Create task.** The workflow reads the reacted message, gets its permalink, builds the title (first line of the message) and the description (the message plus a link to the original), and creates a List item through the Slack Lists API. It then replies in the thread and posts the task in the tracking channel with links to both the task and the original message.
-5. **Update task.** The workflow finds the reacted message, looks up the matching List item (the bot's own post carries the record id, the original message is matched by its permalink), and checks that the change is valid. With `onlyAssigneeCanComplete` on, only the assignee can complete a task. It then updates the checkbox or the status and tells the requester in the thread.
-6. **Daily report.** Subtasks inherit assignee, due date and review status from their parent. A parent counts as one task only when it and all its subtasks belong to the same person and are done. "Done today" is every task completed since the previous report, however it was ticked, because the List does not expose a completion time. The workflow keeps the previous completed set in n8n's workflow static data.
+- **Reactions are the interface.** The Slack Trigger receives `reaction_added` and `reaction_removed`. **Route by Emoji** sends 🎯 to "create task" and ✅ / 📌 to "update task". Other reactions are ignored.
+- **Create.** The reacted message becomes a Slack List row (title = first line, description = the text plus a link to the original). The bot replies in the thread and posts the task in the tracking channel.
+- **Update.** The workflow finds the matching row, checks the change is allowed, updates the checkbox or status, and tells the requester in the thread.
+- **Daily report.** Every day at 20:00 it reads the List and sends each person a DM, plus one shared post: done today, not done yet, overdue, waiting for review.
+- **Config nodes** (`Config`, `Config (Daily)`) hold all IDs, so you never edit the logic.
 
 ## Files
 
